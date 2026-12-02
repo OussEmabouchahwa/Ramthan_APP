@@ -1,0 +1,24 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.38" r="0.75">
+      <stop offset="0" stop-color="#17604F"/>
+      <stop offset="0.6" stop-color="#0E3B33"/>
+      <stop offset="1" stop-color="#08251F"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(153.6,153.6) scale(7.168)">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="85">
+      <stop offset="0" stop-color="#F1D9A4"/>
+      <stop offset="0.55" stop-color="#D4A853"/>
+      <stop offset="1" stop-color="#A87A2E"/>
+    </linearGradient>
+  </defs>
+  <path d="M27,82 V48 C27,33 39,24 50,13 C61,24 73,33 73,48 V82" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33.5,82 V49 C33.5,37 42,30 50,21.5 C58,30 66.5,37 66.5,49 V82" fill="none" stroke="url(#g)" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+  <path d="M19,82 H81" stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M47.42,42.51 A12.5,12.5 0 1 0 59.48,59.94 A10.6,10.6 0 0 1 47.42,42.51 Z" fill="url(#g)"/>
+  <path d="M57.5,43.3 Q58.256,46.744 61.7,47.5 Q58.256,48.256 57.5,51.7 Q56.744,48.256 53.3,47.5 Q56.744,46.744 57.5,43.3 Z" fill="#F1D9A4"/>
+  </g>
+</svg>

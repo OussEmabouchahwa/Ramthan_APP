@@ -1,79 +1,123 @@
-"""Draws the Sakina logo: gold 8-point star on deep green.
+"""Draws the Sakina logo: a gold mihrab arch holding a crescent and a star.
 
-Outputs (in the project):
+The logo is written as SVG (sharp at every size), then turned into PNGs
+with headless Chromium (Playwright):
+
+  assets/logo/logo_mark.svg           the mark alone (used inside the app)
+  assets/logo/app_icon.svg            mark on the green background
   assets/logo/app_icon.png            1024x1024, full background (iOS, web, Android legacy)
-  assets/logo/app_icon_foreground.png 1024x1024, transparent (Android adaptive)
-  assets/logo/logo_mark.svg           the star alone, used inside the app
+  assets/logo/app_icon_foreground.png 1024x1024, transparent (Android adaptive icon)
+
+Run:  python tool/make_logo.py   then   dart run flutter_launcher_icons
 """
 import math
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
-
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "logo"
 OUT.mkdir(parents=True, exist_ok=True)
 
-GREEN = (14, 59, 51)       # brand  #0E3B33
-GOLD = (184, 137, 59)      # accent #B8893B
-GOLD_LIGHT = (232, 201, 140)
+GREEN_LIGHT = "#17604F"
+GREEN = "#0E3B33"  # brand
+GREEN_DARK = "#08251F"
+GOLD_LIGHT = "#F1D9A4"
+GOLD = "#D4A853"
+GOLD_DARK = "#A87A2E"  # close to accent #B8893B
 
 
-def star_points(cx, cy, outer):
-    """8-point star = square + diamond. 16 points: outer, inner, outer…"""
-    inner = outer * math.cos(math.pi / 4) / math.cos(math.pi / 8)
-    pts = []
-    for i in range(16):
-        r = outer if i % 2 == 0 else inner
-        a = -math.pi / 2 + i * math.pi / 8
-        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
-    return pts
+def crescent_path(cx, cy, r, dx, dy, r2):
+    """Crescent = circle (cx,cy,r) minus circle (cx+dx, cy+dy, r2)."""
+    x2, y2 = cx + dx, cy + dy
+    d = math.hypot(dx, dy)
+    a = (r * r - r2 * r2 + d * d) / (2 * d)
+    h = math.sqrt(r * r - a * a)
+    mx, my = cx + a * dx / d, cy + a * dy / d
+    p1 = (mx + h * dy / d, my - h * dx / d)
+    p2 = (mx - h * dy / d, my + h * dx / d)
+    return (
+        f"M{p1[0]:.2f},{p1[1]:.2f} "
+        f"A{r},{r} 0 1 0 {p2[0]:.2f},{p2[1]:.2f} "
+        f"A{r2},{r2} 0 0 1 {p1[0]:.2f},{p1[1]:.2f} Z"
+    )
 
 
-def draw_mark(draw, cx, cy, size):
-    """Star + green circle + gold ring + small gold dot."""
-    outer = size / 2
-    draw.polygon(star_points(cx, cy, outer), fill=GOLD)
-    # thin inner star line for detail
-    # thin light line = light star with a slightly smaller gold star on top
-    draw.polygon(star_points(cx, cy, outer * 0.87), fill=GOLD_LIGHT)
-    draw.polygon(star_points(cx, cy, outer * 0.85), fill=GOLD)
-    r1 = outer * 0.52
-    draw.ellipse((cx - r1, cy - r1, cx + r1, cy + r1), fill=GREEN)
-    r2 = outer * 0.40
-    w = max(2, int(size * 0.018))
-    draw.ellipse((cx - r2, cy - r2, cx + r2, cy + r2), outline=GOLD_LIGHT, width=w)
-    # crescent: gold disc minus offset green disc
-    r3 = outer * 0.22
-    draw.ellipse((cx - r3, cy - r3, cx + r3, cy + r3), fill=GOLD_LIGHT)
-    off = r3 * 0.45
-    draw.ellipse((cx - r3 + off, cy - r3 - off * 0.3, cx + r3 + off, cy + r3 - off * 0.3), fill=GREEN)
+def sparkle_path(cx, cy, r):
+    """4-point star with curved sides."""
+    k = r * 0.18
+    return (
+        f"M{cx},{cy - r} Q{cx + k},{cy - k} {cx + r},{cy} "
+        f"Q{cx + k},{cy + k} {cx},{cy + r} "
+        f"Q{cx - k},{cy + k} {cx - r},{cy} "
+        f"Q{cx - k},{cy - k} {cx},{cy - r} Z"
+    )
 
 
-def render(path, background, mark_ratio):
-    scale = 4  # draw big, then shrink = smooth edges
-    s = 1024 * scale
-    img = Image.new("RGBA", (s, s), GREEN + (255,) if background else (0, 0, 0, 0))
-    draw_mark(ImageDraw.Draw(img), s / 2, s / 2, s * mark_ratio)
-    img.resize((1024, 1024), Image.LANCZOS).save(path)
+# Mark geometry in a 100x100 box.
+ARCH = "M27,82 V48 C27,33 39,24 50,13 C61,24 73,33 73,48 V82"
+INNER_ARCH = "M33.5,82 V49 C33.5,37 42,30 50,21.5 C58,30 66.5,37 66.5,49 V82"
+CRESCENT = crescent_path(48, 55, 12.5, 5.2, -3.6, 10.6)
+STAR = sparkle_path(57.5, 47.5, 4.2)
 
 
-render(OUT / "app_icon.png", background=True, mark_ratio=0.72)
-# Android adaptive icons crop the outside: keep the star in the middle 60%.
-render(OUT / "app_icon_foreground.png", background=False, mark_ratio=0.56)
+def mark(gid="g"):
+    """The mark's SVG elements (gold gradient id = gid)."""
+    return f"""
+  <defs>
+    <linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="85">
+      <stop offset="0" stop-color="{GOLD_LIGHT}"/>
+      <stop offset="0.55" stop-color="{GOLD}"/>
+      <stop offset="1" stop-color="{GOLD_DARK}"/>
+    </linearGradient>
+  </defs>
+  <path d="{ARCH}" fill="none" stroke="url(#{gid})" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="{INNER_ARCH}" fill="none" stroke="url(#{gid})" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+  <path d="M19,82 H81" stroke="url(#{gid})" stroke-width="5" stroke-linecap="round"/>
+  <path d="{CRESCENT}" fill="url(#{gid})"/>
+  <path d="{STAR}" fill="{GOLD_LIGHT}"/>"""
 
-# SVG for the app (same geometry, 100x100).
-pts = " ".join(f"{x:.2f},{y:.2f}" for x, y in star_points(50, 50, 50))
-pts2 = " ".join(f"{x:.2f},{y:.2f}" for x, y in star_points(50, 50, 43))
-svg = f"""<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-<polygon points="{pts}" fill="#B8893B"/>
-<polygon points="{pts2}" fill="none" stroke="#E8C98C" stroke-width="1.2"/>
-<circle cx="50" cy="50" r="26" fill="#0E3B33"/>
-<circle cx="50" cy="50" r="20" fill="none" stroke="#E8C98C" stroke-width="1.8"/>
-<circle cx="50" cy="50" r="11" fill="#E8C98C"/>
-<circle cx="54.95" cy="48.52" r="11" fill="#0E3B33"/>
-</svg>
-"""
-(OUT / "logo_mark.svg").write_text(svg, encoding="utf-8")
+
+def mark_svg():
+    return f'<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">{mark()}\n</svg>\n'
+
+
+def icon_svg(mark_ratio, background):
+    """Full icon (or transparent foreground) in a 1024 box."""
+    size = 1024 * mark_ratio
+    off = (1024 - size) / 2
+    bg = ""
+    if background:
+        bg = f"""
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.38" r="0.75">
+      <stop offset="0" stop-color="{GREEN_LIGHT}"/>
+      <stop offset="0.6" stop-color="{GREEN}"/>
+      <stop offset="1" stop-color="{GREEN_DARK}"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>"""
+    return (
+        '<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">'
+        f"{bg}\n  <g transform=\"translate({off:.1f},{off:.1f}) scale({size / 100:.3f})\">{mark()}\n  </g>\n</svg>\n"
+    )
+
+
+def to_png(svg_text, path):
+    from playwright.sync_api import sync_playwright
+
+    html = f"<html><body style='margin:0;background:transparent'>{svg_text}</body></html>"
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1024, "height": 1024})
+        page.set_content(html)
+        page.locator("svg").screenshot(path=str(path), omit_background=True)
+        browser.close()
+
+
+(OUT / "logo_mark.svg").write_text(mark_svg(), encoding="utf-8")
+full = icon_svg(0.70, background=True)
+(OUT / "app_icon.svg").write_text(full, encoding="utf-8")
+to_png(full, OUT / "app_icon.png")
+# Android adaptive icons crop the outside: keep the mark in the middle ~60%.
+to_png(icon_svg(0.56, background=False), OUT / "app_icon_foreground.png")
 print("ok")
