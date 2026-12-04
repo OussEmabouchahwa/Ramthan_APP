@@ -1,7 +1,10 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/app_icon.dart';
 import '../athkar/athkar_screen.dart';
 import '../home/home_screen.dart';
@@ -33,36 +36,51 @@ class _MainShellState extends State<MainShell> {
       const ProfileScreen(),
     ];
 
+    final c = context.colors;
     return Scaffold(
+      extendBody: true, // pages scroll under the glass bar
       body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _goToTab,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(AppIcons.home),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: AppStrings.tabHome,
+      bottomNavigationBar: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+              ),
+            ),
+            child: NavigationBar(
+              backgroundColor: c.s2.withValues(alpha: 0.55),
+              selectedIndex: _index,
+              onDestinationSelected: _goToTab,
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(AppIcons.home),
+                  selectedIcon: Icon(Icons.home_rounded),
+                  label: AppStrings.tabHome,
+                ),
+                NavigationDestination(
+                  icon: SvgIcon(AppIcons.prayer),
+                  label: AppStrings.tabPrayer,
+                ),
+                NavigationDestination(
+                  icon: SvgIcon(AppIcons.tasbih),
+                  label: AppStrings.tabAthkar,
+                ),
+                NavigationDestination(
+                  icon: Icon(AppIcons.stories),
+                  selectedIcon: Icon(Icons.menu_book_rounded),
+                  label: AppStrings.tabStories,
+                ),
+                NavigationDestination(
+                  icon: Icon(AppIcons.profile),
+                  selectedIcon: Icon(Icons.person_rounded),
+                  label: AppStrings.tabProfile,
+                ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: SvgIcon(AppIcons.prayer),
-            label: AppStrings.tabPrayer,
-          ),
-          NavigationDestination(
-            icon: SvgIcon(AppIcons.tasbih),
-            label: AppStrings.tabAthkar,
-          ),
-          NavigationDestination(
-            icon: Icon(AppIcons.stories),
-            selectedIcon: Icon(Icons.menu_book_rounded),
-            label: AppStrings.tabStories,
-          ),
-          NavigationDestination(
-            icon: Icon(AppIcons.profile),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: AppStrings.tabProfile,
-          ),
-        ],
+        ),
       ),
     );
   }

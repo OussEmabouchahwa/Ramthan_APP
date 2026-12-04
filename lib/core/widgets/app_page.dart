@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_icons.dart';
 import '../theme/app_sizes.dart';
 import '../theme/theme_context.dart';
 import '../utils/screen_size.dart';
+import 'app_icon.dart';
 
 /// One page of the app: a Material 3 small top app bar (kufi title and
 /// an optional subtitle) and a scrolling column.
@@ -20,6 +22,7 @@ class AppPage extends StatelessWidget {
     required this.children,
     this.bottom,
     this.spacing = 0,
+    this.art = true,
   });
 
   final String? title;
@@ -29,6 +32,9 @@ class AppPage extends StatelessWidget {
   final List<Widget> children;
   final Widget? bottom; // stays under the scroll (reading bar)
   final double spacing;
+
+  /// The moon and mosque behind the page (off on reading screens).
+  final bool art;
 
   @override
   Widget build(BuildContext context) {
@@ -60,27 +66,76 @@ class AppPage extends StatelessWidget {
                   ),
               ],
             ),
-        actions: [...actions, const SizedBox(width: AppSpace.xs)],
+        actions: [
+          ...actions,
+          const SizedBox(width: AppSpace.xs),
+        ],
       ),
       bottomNavigationBar: bottom,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpace.lg,
-          AppSpace.xs,
-          AppSpace.lg,
-          AppSpace.xxl,
-        ),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: ScreenSize.maxContentWidth,
+      body: Stack(
+        children: [
+          if (art) const Positioned.fill(child: _PageArt()),
+          SingleChildScrollView(
+            // + the glass nav bar's height when the body runs under it.
+            padding: EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.xs,
+              AppSpace.lg,
+              AppSpace.xxl + MediaQuery.paddingOf(context).bottom,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: spacing,
-              children: children,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: ScreenSize.maxContentWidth,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: spacing,
+                  children: children,
+                ),
+              ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Still art the glass cards blur: a gold moon high on one side and
+/// the mosque low on the other. Faint, so text stays clear.
+class _PageArt extends StatelessWidget {
+  const _PageArt();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Stack(
+          children: [
+            PositionedDirectional(
+              top: 40,
+              start: -50,
+              child: Container(
+                width: 200,
+                height: 200,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: c.gold.withValues(alpha: 0.13),
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              bottom: 80,
+              end: -20,
+              child: SvgIcon(
+                AppIcons.mosqueArt,
+                size: 220,
+                color: c.gold.withValues(alpha: 0.07),
+              ),
+            ),
+          ],
         ),
       ),
     );

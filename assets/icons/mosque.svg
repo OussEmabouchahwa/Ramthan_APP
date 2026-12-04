@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="200" viewBox="0 0 240 200">
+  <!-- Crescent finial + spire -->
+  <path d="M120 2 A9 9 0 1 0 129 14 A7 7 0 1 1 120 2 Z"/>
+  <rect x="118.5" y="16" width="3" height="16"/>
+  <!-- Main dome on its drum -->
+  <path d="M80 106 C80 64 118 58 120 30 C122 58 160 64 160 106 Z"/>
+  <rect x="78" y="104" width="84" height="18" rx="2"/>
+  <!-- Side domes -->
+  <path d="M62 122 A14 14 0 0 1 90 122 Z"/>
+  <path d="M150 122 A14 14 0 0 1 178 122 Z"/>
+  <!-- Prayer hall with the arched door and two windows cut out -->
+  <path fill-rule="evenodd" d="M60 120 H180 V182 H60 Z M108 182 V152 A12 12 0 0 1 132 152 V182 Z M74 166 V146 A6 6 0 0 1 86 146 V166 Z M154 166 V146 A6 6 0 0 1 166 146 V166 Z"/>
+  <!-- Minarets: spire, cap, balcony, shaft -->
+  <rect x="37.25" y="36" width="1.5" height="12"/>
+  <path d="M31 72 L38 46 L45 72 Z"/>
+  <rect x="27" y="96" width="22" height="5" rx="1"/>
+  <rect x="32" y="70" width="12" height="112"/>
+  <rect x="201.25" y="36" width="1.5" height="12"/>
+  <path d="M195 72 L202 46 L209 72 Z"/>
+  <rect x="191" y="96" width="22" height="5" rx="1"/>
+  <rect x="196" y="70" width="12" height="112"/>
+  <!-- Ground -->
+  <rect x="16" y="182" width="208" height="8" rx="2"/>
+</svg>

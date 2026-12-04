@@ -7,6 +7,7 @@ abstract final class AppIcons {
   // ---- SVG (assets/icons) ----
   static const tasbih = 'assets/icons/tasbih.svg';
   static const prayer = 'assets/icons/prayer.svg';
+  static const mosqueArt = 'assets/icons/mosque.svg';
 
   // ---- Navigation ----
   static const home = Icons.home_outlined;

@@ -78,6 +78,7 @@ class _AthkarSessionScreenState extends State<AthkarSessionScreen> {
         : AppTextStyles.sacred;
 
     return AppPage(
+      art: false,
       title: widget.category.title,
       actions: [
         IconButton(

@@ -5,8 +5,9 @@ import '../theme/app_icons.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/theme_context.dart';
+import 'glass_panel.dart';
 
-/// A rounded surface (s1, radius 24) holding [ListTile]s with dividers
+/// A rounded glass surface (radius 24) holding [ListTile]s with dividers
 /// between them. The only "card" of the design.
 class ListGroup extends StatelessWidget {
   const ListGroup({super.key, required this.children, this.padding});
@@ -16,27 +17,9 @@ class ListGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final light = Theme.of(context).brightness == Brightness.light;
-    return Container(
-      clipBehavior: Clip.antiAlias,
+    return GlassPanel(
       padding: padding ?? const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(
-        color: c.s1,
-        borderRadius: BorderRadius.circular(AppRadius.group),
-        boxShadow: light
-            ? const [
-                BoxShadow(
-                  color: Color(0x0F141B4D),
-                  offset: Offset(0, 1),
-                  blurRadius: 2,
-                ),
-              ]
-            : null,
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
+      child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -45,7 +28,6 @@ class ListGroup extends StatelessWidget {
               children[i],
             ],
           ],
-        ),
       ),
     );
   }

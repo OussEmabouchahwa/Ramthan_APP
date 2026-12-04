@@ -32,6 +32,7 @@ class _SurahScreenState extends State<SurahScreen> {
   Widget build(BuildContext context) {
     final surah = widget.surah;
     return AppPage(
+      art: false,
       title: surah.name,
       actions: [
         IconButton(

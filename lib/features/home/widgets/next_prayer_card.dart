@@ -90,7 +90,7 @@ class _NextPrayerSectionState extends State<NextPrayerSection> {
       onTap: widget.onTap,
       borderRadius: BorderRadius.circular(AppRadius.group),
       child: Padding(
-        padding: const EdgeInsets.only(top: 18),
+        padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

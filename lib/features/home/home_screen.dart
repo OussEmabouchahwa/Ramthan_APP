@@ -11,6 +11,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/app_page.dart';
 import '../../core/widgets/async_view.dart';
+import '../../core/widgets/glass_panel.dart';
 import '../hadith/data/hadith_models.dart';
 import '../prayer/data/prayer.dart';
 import '../shell/main_shell.dart';
@@ -29,6 +30,7 @@ class HomeScreen extends StatelessWidget {
     void open(String route) => Navigator.of(context).pushNamed(route);
 
     return AppPage(
+      art: false, // the hero has its own mosque and moon
       titleWidget: const _Wordmark(),
       actions: [
         IconButton(
@@ -38,7 +40,9 @@ class HomeScreen extends StatelessWidget {
         ),
       ],
       children: [
-        NextPrayerSection(onTap: () => onOpenTab(MainTab.prayer)),
+        _GlassHero(
+          child: NextPrayerSection(onTap: () => onOpenTab(MainTab.prayer)),
+        ),
         const SizedBox(height: 22),
         const StoryContinueCard(),
         const SizedBox(height: 18),
@@ -109,6 +113,53 @@ class _Wordmark extends StatelessWidget {
               style: AppTextStyles.bodySmall.copyWith(color: c.ink2),
             );
           },
+        ),
+      ],
+    );
+  }
+}
+
+/// The next prayer on a glass panel, with the mosque rising behind its
+/// top corner and a gold moon under it (the glass blurs both).
+class _GlassHero extends StatelessWidget {
+  const _GlassHero({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Stack(
+      children: [
+        PositionedDirectional(
+          top: 0,
+          end: AppSpace.md,
+          child: ExcludeSemantics(
+            child: SvgIcon(
+              AppIcons.mosqueArt,
+              size: 150,
+              color: c.gold.withValues(alpha: 0.5),
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          bottom: 24,
+          start: 8,
+          child: Container(
+            width: 120,
+            height: 120,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: c.gold.withValues(alpha: 0.28),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 64),
+          child: GlassPanel(
+            padding: const EdgeInsets.fromLTRB(8, 20, 8, 20),
+            child: child,
+          ),
         ),
       ],
     );

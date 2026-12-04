@@ -5,6 +5,7 @@ import '../theme/app_sizes.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/theme_context.dart';
 import 'day_strip.dart';
+import 'glass_panel.dart';
 
 /// One row of the [PrayerTimetable].
 class TimetableRow {
@@ -51,20 +52,12 @@ class PrayerTimetable extends StatelessWidget {
     final c = context.colors;
     final scaler = MediaQuery.textScalerOf(context);
     final rowHeight = _rowHeight * scaler.scale(1).clamp(1, 1.3);
-    final light = Theme.of(context).brightness == Brightness.light;
 
     // How many rows the gold spine covers, from the first dot.
     final gold = nextIndex <= 0 ? 0.0 : (nextIndex - 1 + progress) * rowHeight;
 
-    return Container(
+    return GlassPanel(
       padding: const EdgeInsets.all(AppSpace.sm),
-      decoration: BoxDecoration(
-        color: c.s1,
-        borderRadius: BorderRadius.circular(AppRadius.group),
-        boxShadow: light
-            ? const [BoxShadow(color: Color(0x0F141B4D), blurRadius: 2)]
-            : null,
-      ),
       child: Stack(
         children: [
           PositionedDirectional(

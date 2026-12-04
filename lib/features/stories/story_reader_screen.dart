@@ -61,6 +61,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     final verse = chapter.verse;
 
     return AppPage(
+      art: false,
       title: _story.title,
       actions: [
         IconButton(
