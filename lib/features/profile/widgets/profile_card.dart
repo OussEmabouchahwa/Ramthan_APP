@@ -6,8 +6,7 @@ import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/list_group.dart';
 import '../data/user_data.dart';
 
 /// Avatar + name + email + last sync.
@@ -31,58 +30,57 @@ class ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-
-    return AppCard(
-      radius: AppRadius.xl,
+    return ListGroup(
       padding: const EdgeInsets.all(AppSpace.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpace.md,
-        children: [
-          Row(
-            spacing: AppSpace.md,
-            children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundColor: c.brand,
-                child: Text(
-                  user.initial,
-                  style: AppTextStyles.h1.copyWith(color: c.textOnBrand),
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpace.lg,
+          children: [
+            Row(
+              spacing: AppSpace.lg,
+              children: [
+                CircleAvatar(
+                  radius: 28,
+                  backgroundColor: c.goldContainer,
+                  child: Text(
+                    user.initial,
+                    style: AppTextStyles.headline.copyWith(color: c.goldText),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSpace.xxs,
-                  children: [
-                    Text(user.fullName, style: AppTextStyles.h2),
-                    Text(
-                      user.email,
-                      style: AppTextStyles.caption.copyWith(
-                        color: c.textSecondary,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: AppSpace.xxs,
+                    children: [
+                      Text(
+                        user.fullName,
+                        style: AppTextStyles.titleLarge.copyWith(color: c.ink),
                       ),
-                    ),
-                  ],
+                      Text(
+                        user.email,
+                        style: AppTextStyles.bodySmall.copyWith(color: c.ink2),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          Row(
-            spacing: AppSpace.xs,
-            children: [
-              AppIcon(
-                AppIcons.cloudCheck,
-                size: AppIconSize.sm,
-                color: c.textBrand,
-              ),
-              Text(
-                _syncText,
-                style: AppTextStyles.caption.copyWith(color: c.textBrand),
-              ),
-            ],
-          ),
-        ],
-      ),
+              ],
+            ),
+            Row(
+              spacing: AppSpace.sm,
+              children: [
+                Icon(AppIcons.cloudDone, size: AppIconSize.sm, color: c.goldText),
+                Flexible(
+                  child: Text(
+                    _syncText,
+                    style: AppTextStyles.bodySmall.copyWith(color: c.ink2),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

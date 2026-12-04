@@ -4,13 +4,9 @@ import '../../app/routes.dart';
 import '../../app/services.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_sizes.dart';
-import '../../core/widgets/app_chip.dart';
-import '../../core/widgets/app_list_tile.dart';
 import '../../core/widgets/app_page.dart';
 import '../../core/widgets/async_view.dart';
-import '../../core/widgets/icon_box.dart';
-import '../../core/widgets/status_marks.dart';
-import '../../core/widgets/top_bars.dart';
+import '../../core/widgets/list_group.dart';
 import 'data/athkar_models.dart';
 
 /// 05 · الأذكار
@@ -32,10 +28,8 @@ class _AthkarScreenState extends State<AthkarScreen> {
   @override
   Widget build(BuildContext context) {
     return AppPage(
-      header: const LargeTopBar(
-        title: AthkarStrings.title,
-        subtitle: AthkarStrings.subtitle,
-      ),
+      title: AthkarStrings.title,
+      subtitle: AthkarStrings.subtitle,
       children: [
         // Filter chips (scroll sideways on small phones).
         SingleChildScrollView(
@@ -44,15 +38,15 @@ class _AthkarScreenState extends State<AthkarScreen> {
             spacing: AppSpace.sm,
             children: [
               for (final filter in AthkarFilter.values)
-                AppChip(
-                  label: filter.label,
+                FilterChip(
+                  label: Text(filter.label),
                   selected: filter == _filter,
-                  onTap: () => setState(() => _filter = filter),
+                  onSelected: (_) => setState(() => _filter = filter),
                 ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpace.sm),
+        const SizedBox(height: AppSpace.xl),
         AsyncView<List<AthkarCategory>>(
           load: athkarRepository.fetchCategories,
           builder: (context, all) => _CategoryList(categories: _visible(all)),
@@ -62,7 +56,7 @@ class _AthkarScreenState extends State<AthkarScreen> {
   }
 }
 
-/// The categories, with ✓ on the ones finished today.
+/// The categories, with « ✓ تمّ » on the ones finished today.
 class _CategoryList extends StatelessWidget {
   const _CategoryList({required this.categories});
 
@@ -72,21 +66,19 @@ class _CategoryList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
       valueListenable: progressRepository.progress,
-      builder: (context, progress, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpace.sm,
+      builder: (context, progress, _) => ListGroup(
         children: [
           for (final category in categories)
-            AppListTile(
-              leading: IconBox(icon: category.icon),
-              title: category.title,
-              subtitle: category.subtitle,
-              trailing: doneOrChevron(
-                done: progress.isAthkarDoneToday(category.id, DateTime.now()),
-              ),
-              onTap: () =>
-                  Navigator.of(context)
-                      .pushNamed(AppRoutes.athkarSession, arguments: category),
+            ListTile(
+              leading: ListLead(icon: category.icon),
+              title: Text(category.title),
+              subtitle: Text(category.subtitle),
+              trailing: progress.isAthkarDoneToday(category.id, DateTime.now())
+                  ? const ListDone()
+                  : const ListChevron(),
+              onTap: () => Navigator.of(
+                context,
+              ).pushNamed(AppRoutes.athkarSession, arguments: category),
             ),
         ],
       ),

@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/widgets/app_icon.dart';
 import '../athkar/athkar_screen.dart';
 import '../home/home_screen.dart';
 import '../prayer/prayer_times_screen.dart';
 import '../profile/profile_screen.dart';
 import '../stories/stories_screen.dart';
-import 'widgets/app_tab_bar.dart';
 
-/// The main screen after login: 5 tabs + the bottom bar.
-/// The first tab is on the right (Arabic order).
+/// The 5 tabs with the Material 3 NavigationBar at the bottom.
+/// IndexedStack keeps each tab's state when switching.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -21,19 +21,10 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = 0;
 
-  static const _tabs = [
-    TabItemData(icon: AppIcons.home, label: AppStrings.tabHome),
-    TabItemData(icon: AppIcons.clock, label: AppStrings.tabPrayer),
-    TabItemData(icon: AppIcons.tasbih, label: AppStrings.tabAthkar),
-    TabItemData(icon: AppIcons.book, label: AppStrings.tabStories),
-    TabItemData(icon: AppIcons.user, label: AppStrings.tabProfile),
-  ];
-
   void _goToTab(int index) => setState(() => _index = index);
 
   @override
   Widget build(BuildContext context) {
-    // Same order as _tabs.
     final pages = [
       HomeScreen(onOpenTab: _goToTab),
       const PrayerTimesScreen(),
@@ -43,18 +34,41 @@ class _MainShellState extends State<MainShell> {
     ];
 
     return Scaffold(
-      // IndexedStack keeps each tab alive (scroll position, state…).
       body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: AppTabBar(
-        items: _tabs,
-        currentIndex: _index,
-        onTap: _goToTab,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: _goToTab,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(AppIcons.home),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: AppStrings.tabHome,
+          ),
+          NavigationDestination(
+            icon: SvgIcon(AppIcons.prayer),
+            label: AppStrings.tabPrayer,
+          ),
+          NavigationDestination(
+            icon: SvgIcon(AppIcons.tasbih),
+            label: AppStrings.tabAthkar,
+          ),
+          NavigationDestination(
+            icon: Icon(AppIcons.stories),
+            selectedIcon: Icon(Icons.menu_book_rounded),
+            label: AppStrings.tabStories,
+          ),
+          NavigationDestination(
+            icon: Icon(AppIcons.profile),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: AppStrings.tabProfile,
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Tab numbers, so other pages can open a tab by name.
+/// Tab numbers, to open a tab from another page.
 abstract final class MainTab {
   static const home = 0;
   static const prayer = 1;

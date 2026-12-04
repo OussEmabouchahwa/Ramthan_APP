@@ -4,11 +4,8 @@ import '../../app/routes.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/utils/formatters.dart';
-import '../../core/widgets/app_list_tile.dart';
 import '../../core/widgets/app_page.dart';
-import '../../core/widgets/icon_box.dart';
-import '../../core/widgets/status_marks.dart';
-import '../../core/widgets/top_bars.dart';
+import '../../core/widgets/list_group.dart';
 import 'data/hadith_repository.dart';
 
 /// الأحاديث — list of the hadith books.
@@ -17,27 +14,27 @@ class HadithBooksScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: AppPage(
-        header: const CompactTopBar(title: HadithStrings.title),
-        children: [
-          for (final book in HadithRepository.books)
-            AppListTile(
-              leading: const IconBox(
-                icon: AppIcons.hadith,
-                tone: IconBoxTone.accent,
+    return AppPage(
+      title: HadithStrings.title,
+      subtitle: HadithStrings.subtitle,
+      children: [
+        ListGroup(
+          children: [
+            for (final book in HadithRepository.books)
+              ListTile(
+                leading: const ListLead(icon: Icon(AppIcons.hadith)),
+                title: Text(book.name),
+                subtitle: Text(
+                  HadithStrings.hadithCount(formatNumber(book.hadithCount)),
+                ),
+                trailing: const ListChevron(),
+                onTap: () => Navigator.of(
+                  context,
+                ).pushNamed(AppRoutes.hadithBook, arguments: book),
               ),
-              title: book.name,
-              subtitle: HadithStrings.hadithCount(
-                formatNumber(book.hadithCount),
-              ),
-              trailing: const ChevronMark(),
-              onTap: () =>
-                  Navigator.of(context)
-                      .pushNamed(AppRoutes.hadithBook, arguments: book),
-            ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import '../../app/routes.dart';
 import '../../app/services.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_sizes.dart';
-import '../../core/widgets/app_list_tile.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/app_page.dart';
 import '../../core/widgets/async_view.dart';
-import '../../core/widgets/continue_card.dart';
-import '../../core/widgets/number_medallion.dart';
-import '../../core/widgets/status_marks.dart';
-import '../../core/widgets/top_bars.dart';
+import '../../core/widgets/dot_progress.dart';
+import '../../core/widgets/list_group.dart';
 import 'data/quran_models.dart';
 
 /// القرآن الكريم — the 114 surahs.
@@ -19,16 +19,15 @@ class QuranScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: AppPage(
-        header: const CompactTopBar(title: QuranStrings.title),
-        children: [
-          AsyncView<List<Surah>>(
-            load: quranRepository.fetchSurahs,
-            builder: (context, surahs) => _SurahList(surahs: surahs),
-          ),
-        ],
-      ),
+    return AppPage(
+      title: QuranStrings.title,
+      subtitle: QuranStrings.subtitle,
+      children: [
+        AsyncView<List<Surah>>(
+          load: quranRepository.fetchSurahs,
+          builder: (context, surahs) => _SurahList(surahs: surahs),
+        ),
+      ],
     );
   }
 }
@@ -40,6 +39,7 @@ class _SurahList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     void open(Surah s) =>
         Navigator.of(context).pushNamed(AppRoutes.surah, arguments: s);
 
@@ -47,29 +47,49 @@ class _SurahList extends StatelessWidget {
       valueListenable: progressRepository.progress,
       builder: (context, progress, _) {
         final last = progress.lastSurah;
-
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpace.sm,
           children: [
+            // Continue where the user stopped.
             if (last != null) ...[
-              ContinueCard(
-                title: surahs[last - 1].name,
-                progress: last / surahs.length,
-                onTap: () => open(surahs[last - 1]),
+              ListGroup(
+                children: [
+                  ListTile(
+                    leading: const ListLead(icon: Icon(AppIcons.quran)),
+                    title: Text(surahs[last - 1].name),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.sm),
+                      child: DotProgress.fraction(value: last / surahs.length),
+                    ),
+                    trailing: const ListChevron(),
+                    onTap: () => open(surahs[last - 1]),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpace.sm),
+              const SizedBox(height: AppSpace.xl),
             ],
-            for (final surah in surahs)
-              AppListTile(
-                leading: NumberMedallion(number: surah.number),
-                title: surah.name,
-                subtitle:
-                    '${surah.isMeccan ? QuranStrings.meccan : QuranStrings.medinan}'
-                    ' · ${QuranStrings.ayahs(surah.ayahCount)}',
-                trailing: const ChevronMark(),
-                onTap: () => open(surah),
-              ),
+            ListGroup(
+              children: [
+                for (final surah in surahs)
+                  ListTile(
+                    leading: ListLead(
+                      icon: Text(
+                        '${surah.number}',
+                        style: AppTextStyles.tabular(
+                          AppTextStyles.label,
+                        ).copyWith(color: c.goldText),
+                      ),
+                    ),
+                    title: Text(surah.name),
+                    subtitle: Text(
+                      '${surah.isMeccan ? QuranStrings.meccan : QuranStrings.medinan}'
+                      ' · ${QuranStrings.ayahs(surah.ayahCount)}',
+                    ),
+                    trailing: const ListChevron(),
+                    onTap: () => open(surah),
+                  ),
+              ],
+            ),
           ],
         );
       },

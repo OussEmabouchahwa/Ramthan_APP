@@ -4,7 +4,7 @@ import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/app_page.dart';
 import '../data/quran_models.dart';
 import '../data/quran_repository.dart';
 
@@ -25,14 +25,12 @@ class SurahText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final style = AppTextStyles.sacredLarge.copyWith(
-      fontSize: AppTextStyles.sacredLarge.fontSize! * textScale,
+    final style = AppTextStyles.verse.copyWith(
+      fontSize: AppTextStyles.verse.fontSize! * textScale,
+      color: c.ink,
     );
-    final numberStyle = style.copyWith(color: c.textAccent);
-
-    return AppCard(
-      radius: AppRadius.xl,
-      padding: const EdgeInsets.all(AppSpace.xl),
+    final numberStyle = style.copyWith(color: c.goldText);
+    return Inset(
       child: Column(
         spacing: AppSpace.lg,
         children: [
@@ -40,7 +38,7 @@ class SurahText extends StatelessWidget {
             Text(
               QuranRepository.basmala,
               textAlign: TextAlign.center,
-              style: style.copyWith(color: c.textBrand),
+              style: style.copyWith(color: c.gold2),
             ),
           Text.rich(
             TextSpan(

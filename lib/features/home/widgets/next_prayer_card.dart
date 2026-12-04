@@ -3,40 +3,39 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../app/services.dart';
-import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/app_config.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/app_icon.dart';
-import '../../../core/widgets/ornament.dart';
+import '../../../core/widgets/app_page.dart';
+import '../../../core/widgets/day_strip.dart';
 import '../../prayer/data/prayer.dart';
 
-/// Big green card: next prayer + live countdown (updates every second).
-class NextPrayerCard extends StatefulWidget {
-  const NextPrayerCard({super.key, this.onTap});
+/// Top of home: next prayer name and time, the live countdown, the city,
+/// and the strip of the 5 prayers of the day. Tap opens the prayer tab.
+class NextPrayerSection extends StatefulWidget {
+  const NextPrayerSection({super.key, this.onTap});
 
   final VoidCallback? onTap;
 
   @override
-  State<NextPrayerCard> createState() => _NextPrayerCardState();
+  State<NextPrayerSection> createState() => _NextPrayerSectionState();
 }
 
-class _NextPrayerCardState extends State<NextPrayerCard> {
+class _NextPrayerSectionState extends State<NextPrayerSection> {
   DateTime _now = DateTime.now();
   Timer? _timer;
-
   Prayer? _next; // null while loading
-  String _hijriDate = '';
+  List<Prayer> _today = const [];
   bool _loading = false;
 
   @override
   void initState() {
     super.initState();
     _load();
-    // New city (GPS) → new times.
-    locationRepository.current.addListener(_load);
+    locationRepository.current.addListener(_load); // new city → reload
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
@@ -49,9 +48,8 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
 
   void _tick() {
     setState(() => _now = DateTime.now());
-    // The adhan time passed → look for the following prayer.
     final next = _next;
-    if (next != null && !next.time.isAfter(_now)) _load();
+    if (next != null && !next.time.isAfter(_now)) _load(); // adhan passed
   }
 
   Future<void> _load() async {
@@ -64,10 +62,10 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
       if (!mounted) return;
       setState(() {
         _next = next;
-        _hijriDate = today.hijriDate;
+        _today = today.prayers.where((p) => p.isPrayer).toList();
       });
     } catch (_) {
-      // No internet and nothing saved: the card shows "--".
+      // Offline with no saved data: keep the placeholders.
     } finally {
       _loading = false;
     }
@@ -76,69 +74,92 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final onBrand = c.textOnBrand;
     final next = _next;
 
-    return GestureDetector(
+    // Where "now" sits on the strip.
+    var nextIndex = _today.indexWhere((p) => p.time == next?.time);
+    if (nextIndex < 0) nextIndex = _today.length; // next is tomorrow
+    var progress = 0.0;
+    if (next != null && nextIndex > 0 && nextIndex < _today.length) {
+      final from = _today[nextIndex - 1].time;
+      final span = next.time.difference(from).inSeconds;
+      progress = span <= 0 ? 0 : _now.difference(from).inSeconds / span;
+    }
+
+    return InkWell(
       onTap: widget.onTap,
-      child: Container(
-        clipBehavior: Clip.hardEdge,
-        decoration: BoxDecoration(
-          color: c.brand,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-        ),
-        child: Stack(
+      borderRadius: BorderRadius.circular(AppRadius.group),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Decorative star, top-left (position from Figma).
-            const Positioned(
-              left: -90,
-              top: -40,
-              child: Ornament(size: 260, opacity: 0.3),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpace.xl),
+            Inset(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpace.xs,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    spacing: AppSpace.md,
                     children: [
-                      Expanded(
-                        child: Text(
-                          HomeStrings.nextPrayer,
-                          style: AppTextStyles.label.copyWith(color: onBrand),
+                      Text(
+                        next?.name ?? '…',
+                        style: AppTextStyles.headlineLarge.copyWith(
+                          color: c.ink,
                         ),
                       ),
-                      AppIcon(
-                        AppIcons.pin,
-                        size: AppIconSize.xs,
-                        color: onBrand,
-                      ),
-                      const SizedBox(width: AppSpace.xs),
                       Text(
-                        '${locationRepository.current.value.city} · '
-                        '${next == null ? '--:--' : formatClock(next.time)}',
-                        style: AppTextStyles.caption.copyWith(color: onBrand),
+                        next == null ? '--:--' : formatClock(next.time),
+                        style: AppTextStyles.tabular(
+                          AppTextStyles.headline,
+                        ).copyWith(fontSize: 20, color: c.ink2),
                       ),
                     ],
                   ),
-                  Text(
-                    next?.name ?? '…',
-                    style: AppTextStyles.h1.copyWith(color: onBrand),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      next == null
+                          ? '--:--:--'
+                          : formatCountdown(next.time.difference(_now)),
+                      textDirection: TextDirection.ltr,
+                      style: AppTextStyles.display.copyWith(color: c.goldText),
+                    ),
                   ),
-                  Text(
-                    next == null
-                        ? '--:--:--'
-                        : formatCountdown(next.time.difference(_now)),
-                    style: AppTextStyles.countdown.copyWith(color: onBrand),
-                  ),
-                  Text(
-                    '${HomeStrings.untilAdhan} · $_hijriDate',
-                    style: AppTextStyles.caption.copyWith(color: onBrand),
+                  const SizedBox(height: 6),
+                  Row(
+                    spacing: 6,
+                    children: [
+                      Icon(AppIcons.pin, size: AppIconSize.sm, color: c.ink2),
+                      Flexible(
+                        child: Text(
+                          '${locationRepository.current.value.city} · '
+                          '${AppConfig.prayerMethodName}',
+                          style: AppTextStyles.body.copyWith(
+                            fontSize: 14,
+                            color: c.ink2,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
+            const SizedBox(height: 26),
+            if (_today.isNotEmpty)
+              Inset(
+                child: DayStrip(
+                  stations: [
+                    for (final p in _today)
+                      (name: p.name, time: formatClock(p.time)),
+                  ],
+                  nextIndex: nextIndex,
+                  progress: progress.clamp(0, 1),
+                ),
+              ),
           ],
         ),
       ),

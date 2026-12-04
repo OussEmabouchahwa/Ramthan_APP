@@ -1,6 +1,9 @@
 import '../../../core/constants/app_config.dart';
 import '../../../core/network/api_client.dart';
+import 'package:flutter/material.dart';
+
 import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/app_icon.dart';
 import 'athkar_models.dart';
 
 /// Athkar from Hisn al-Muslim (azkar API).
@@ -15,49 +18,49 @@ class AthkarRepository {
     'أذكار الصباح': (
       'أذكار الصباح',
       'تُقرأ بعد صلاة الفجر',
-      AppIcons.sun,
+      Icon(AppIcons.sun),
       AthkarFilter.daily,
     ),
     'أذكار المساء': (
       'أذكار المساء',
       'تُقرأ بعد صلاة العصر',
-      AppIcons.sunrise,
+      Icon(AppIcons.sunset),
       AthkarFilter.daily,
     ),
     'أذكار بعد السلام من الصلاة المفروضة': (
       'أذكار بعد الصلاة',
       'بعد السلام من الصلاة المفروضة',
-      AppIcons.tasbih,
+      SvgIcon(AppIcons.tasbih),
       AthkarFilter.prayer,
     ),
     'تسابيح': (
       'تسابيح',
       'سبّح الله في كل وقت',
-      AppIcons.tasbih,
+      SvgIcon(AppIcons.tasbih),
       AthkarFilter.daily,
     ),
     'أذكار النوم': (
       'أذكار النوم',
       'قبل أن تنام',
-      AppIcons.moon,
+      Icon(AppIcons.moon),
       AthkarFilter.daily,
     ),
     'أذكار الاستيقاظ': (
       'أذكار الاستيقاظ',
       'عند الاستيقاظ من النوم',
-      AppIcons.eye,
+      Icon(AppIcons.sun),
       AthkarFilter.daily,
     ),
     'أدعية قرآنية': (
       'أدعية قرآنية',
       'من القرآن الكريم',
-      AppIcons.book,
+      Icon(AppIcons.quran),
       AthkarFilter.duas,
     ),
     'أدعية الأنبياء': (
       'أدعية الأنبياء',
       'كما وردت في القرآن الكريم',
-      AppIcons.hadith,
+      Icon(AppIcons.hadith),
       AthkarFilter.duas,
     ),
   };

@@ -1,33 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../theme/app_sizes.dart';
-import '../theme/theme_context.dart';
-
-/// Shows one SVG icon from [AppIcons] in any color.
-///   AppIcon(AppIcons.bell, color: c.textBrand)
-class AppIcon extends StatelessWidget {
-  const AppIcon(
-    this.asset, {
-    super.key,
-    this.size = AppIconSize.md,
-    this.color,
-  });
+/// An SVG icon that behaves like [Icon]: same default size and color
+/// (from the surrounding IconTheme), so it works inside NavigationBar,
+/// buttons and list tiles.
+class SvgIcon extends StatelessWidget {
+  const SvgIcon(this.asset, {super.key, this.size, this.color});
 
   final String asset;
-  final double size;
-
-  /// Default: textPrimary.
+  final double? size;
   final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    final s = size ?? theme.size ?? 24;
     return SvgPicture.asset(
       asset,
-      width: size,
-      height: size,
+      width: s,
+      height: s,
       colorFilter: ColorFilter.mode(
-        color ?? context.colors.textPrimary,
+        color ?? theme.color ?? Colors.black,
         BlendMode.srcIn,
       ),
     );

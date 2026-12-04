@@ -40,6 +40,10 @@ const _arabicMonths = [
 String formatShortDate(DateTime d) =>
     '${_arabicWeekdays[d.weekday - 1]}، ${d.day} ${_arabicMonths[d.month - 1]}';
 
+/// "الثلاثاء 1 ديسمبر"
+String formatDayMonth(DateTime d) =>
+    '${_arabicWeekdays[d.weekday - 1]} ${d.day} ${_arabicMonths[d.month - 1]}';
+
 /// "الثلاثاء 1 ديسمبر 2026"
 String formatLongDate(DateTime d) =>
     '${_arabicWeekdays[d.weekday - 1]} ${d.day} ${_arabicMonths[d.month - 1]} ${d.year}';

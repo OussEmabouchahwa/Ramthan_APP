@@ -1,44 +1,43 @@
-/// ===================================================================
-///  ICONS — paths of the SVG icons exported from Figma.
-///  To change an icon → put a new SVG in assets/icons and update the path.
-///  Usage:  AppIcon(AppIcons.bell)
-/// ===================================================================
+import 'package:flutter/material.dart';
+
+/// Every icon of the app. Material Symbols Rounded (built into Flutter),
+/// plus two SVGs drawn for Sakina: the tasbih (prayer beads) and the
+/// prayer star — shown with `SvgIcon`.
 abstract final class AppIcons {
-  static const _dir = 'assets/icons';
+  // ---- SVG (assets/icons) ----
+  static const tasbih = 'assets/icons/tasbih.svg';
+  static const prayer = 'assets/icons/prayer.svg';
 
-  static const home = '$_dir/home.svg';
-  static const clock = '$_dir/clock.svg';
-  static const compass = '$_dir/compass.svg';
-  static const tasbih = '$_dir/tasbih.svg';
-  static const book = '$_dir/book.svg';
-  static const hadith = '$_dir/hadith.svg';
-  static const user = '$_dir/user.svg';
-  static const bell = '$_dir/bell.svg';
-  static const bellOff = '$_dir/bell_off.svg';
-  static const chevronRight = '$_dir/chevron_right.svg';
-  static const chevronLeft = '$_dir/chevron_left.svg';
-  static const moon = '$_dir/moon.svg';
-  static const sun = '$_dir/sun.svg';
-  static const sunrise = '$_dir/sunrise.svg';
-  static const mail = '$_dir/mail.svg';
-  static const lock = '$_dir/lock.svg';
-  static const pin = '$_dir/pin.svg';
-  static const bookmark = '$_dir/bookmark.svg';
-  static const share = '$_dir/share.svg';
-  static const reset = '$_dir/reset.svg';
-  static const check = '$_dir/check.svg';
-  static const search = '$_dir/search.svg';
-  static const textSize = '$_dir/text_size.svg';
-  static const logout = '$_dir/logout.svg';
-  static const sliders = '$_dir/sliders.svg';
-  static const eye = '$_dir/eye.svg';
-  static const cloudCheck = '$_dir/cloud_check.svg';
-  static const plus = '$_dir/plus.svg';
-  static const minus = '$_dir/minus.svg';
+  // ---- Navigation ----
+  static const home = Icons.home_outlined;
+  static const stories = Icons.menu_book_outlined;
+  static const profile = Icons.person_outline_rounded;
 
-  /// Decorative 8-point star ornament.
-  static const star8 = 'assets/ornaments/star8.svg';
+  // ---- Actions ----
+  static const bell = Icons.notifications_none_rounded;
+  static const bellOff = Icons.notifications_off_outlined;
+  static const pin = Icons.location_on_outlined;
+  static const myLocation = Icons.my_location_rounded;
+  static const tune = Icons.tune_rounded;
+  static const textSize = Icons.format_size_rounded;
+  static const reset = Icons.refresh_rounded;
+  static const next = Icons.chevron_left_rounded; // RTL: next is left
+  static const previous = Icons.chevron_right_rounded;
+  static const check = Icons.check_circle_outline_rounded;
+  static const cloudDone = Icons.cloud_done_outlined;
+  static const mail = Icons.mail_outline_rounded;
+  static const eye = Icons.visibility_outlined;
+  static const eyeOff = Icons.visibility_off_outlined;
+  static const logout = Icons.logout_rounded;
 
-  /// The app logo (gold star with a crescent).
-  static const logo = 'assets/logo/logo_mark.svg';
+  // ---- Content ----
+  static const quran = Icons.auto_stories_outlined;
+  static const hadith = Icons.format_quote_rounded;
+  static const compass = Icons.explore_outlined;
+  static const sun = Icons.light_mode_outlined;
+  static const sunset = Icons.wb_twilight_rounded;
+  static const moon = Icons.bedtime_outlined;
+  static const mosque = Icons.mosque_outlined;
+  static const palette = Icons.palette_outlined;
+  static const city = Icons.location_city_rounded;
 }

@@ -4,6 +4,8 @@ import '../../app/routes.dart';
 import '../../app/services.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_sizes.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/utils/messages.dart';
 import '../../core/utils/screen_size.dart';
 import '../../core/widgets/async_view.dart';
@@ -43,7 +45,13 @@ class _LoginScreenState extends State<LoginScreen> {
       if (openApp) await progressRepository.downloadFromCloud();
       if (!mounted) return;
       if (successMessage != null) showMessage(context, successMessage);
-      if (openApp) Navigator.of(context).pushReplacementNamed(AppRoutes.main);
+      // Clear the stack: initialRoute '/login' also built '/' under it.
+      if (openApp) {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          AppRoutes.main,
+          (_) => false,
+        );
+      }
     } catch (error) {
       if (mounted) showMessage(context, error.toString());
     } finally {
@@ -53,52 +61,64 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
+    final c = context.colors;
+    final form = _busy
+        ? const LoadingIndicator()
+        : LoginForm(
+            emailController: _email,
+            passwordController: _password,
+            onLogin: () => _submit(
+              () => authRepository.signIn(_email.text, _password.text),
+            ),
+            onCreateAccount: () => _submit(
+              () => authRepository.signUp(_email.text, _password.text),
+            ),
+            onGuest: () => _submit(authRepository.continueAsGuest),
+            onForgotPassword: () => _submit(
+              () => authRepository.resetPassword(_email.text),
+              openApp: false,
+              successMessage: AuthStrings.resetSent,
+            ),
+          );
 
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const LoginHero(),
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: ScreenSize.maxContentWidth,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: screen.pagePadding,
-                    vertical: AppSpace.xxl,
+      body: SafeArea(
+        child: LayoutBuilder(
+          // The guest note sits at the bottom when the page is not full.
+          builder: (context, box) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: ScreenSize.maxContentWidth,
                   ),
-                  child: _busy
-                      ? const LoadingIndicator()
-                      : LoginForm(
-                          emailController: _email,
-                          passwordController: _password,
-                          onLogin: () => _submit(
-                            () => authRepository.signIn(
-                              _email.text,
-                              _password.text,
-                            ),
-                          ),
-                          onCreateAccount: () => _submit(
-                            () => authRepository.signUp(
-                              _email.text,
-                              _password.text,
-                            ),
-                          ),
-                          onGuest: () =>
-                              _submit(authRepository.continueAsGuest),
-                          onForgotPassword: () => _submit(
-                            () => authRepository.resetPassword(_email.text),
-                            openApp: false,
-                            successMessage: AuthStrings.resetSent,
-                          ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpace.xxl,
+                      AppSpace.huge,
+                      AppSpace.xxl,
+                      AppSpace.xxl,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const LoginHero(),
+                        const SizedBox(height: AppSpace.huge),
+                        form,
+                        const SizedBox(height: AppSpace.huge),
+                        Text(
+                          LoginStrings.guestNote,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.caption.copyWith(color: c.ink3),
                         ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

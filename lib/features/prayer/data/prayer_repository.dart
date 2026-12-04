@@ -1,7 +1,6 @@
 import '../../../core/constants/app_config.dart';
 import '../../../core/location/location_repository.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_icons.dart';
 import '../../../core/utils/formatters.dart';
 import 'prayer.dart';
 
@@ -12,14 +11,14 @@ class PrayerRepository {
   final ApiClient _api;
   final LocationRepository _location;
 
-  /// The 6 lines we show, in order: (API key, Arabic name, icon, isPrayer).
+  /// The 6 lines we show, in order: (API key, Arabic name, isPrayer).
   static const _lines = [
-    ('Fajr', 'الفجر', AppIcons.moon, true),
-    ('Sunrise', 'الشروق', AppIcons.sunrise, false),
-    ('Dhuhr', 'الظهر', AppIcons.sun, true),
-    ('Asr', 'العصر', AppIcons.sun, true),
-    ('Maghrib', 'المغرب', AppIcons.sunrise, true),
-    ('Isha', 'العشاء', AppIcons.moon, true),
+    ('Fajr', 'الفجر', true),
+    ('Sunrise', 'الشروق', false),
+    ('Dhuhr', 'الظهر', true),
+    ('Asr', 'العصر', true),
+    ('Maghrib', 'المغرب', true),
+    ('Isha', 'العشاء', true),
   ];
 
   /// Days already downloaded while the app is open (no need to ask twice).
@@ -46,11 +45,10 @@ class PrayerRepository {
     final hijri = data['date']['hijri'] as Map<String, dynamic>;
 
     final prayers = [
-      for (final (key, name, icon, isPrayer) in _lines)
+      for (final (key, name, isPrayer) in _lines)
         Prayer(
           name: name,
           time: _parseTime(day, timings[key] as String),
-          icon: icon,
           isPrayer: isPrayer,
           alertOn: isPrayer,
         ),

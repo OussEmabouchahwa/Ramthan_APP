@@ -1,108 +1,90 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// ===================================================================
-///  TYPOGRAPHY — every font and text size lives here.
+///  TYPOGRAPHY — design system « Kairouan » (sizes in sp).
 ///
-///  - Change the font of the whole app → edit [AppFonts].
-///  - Change the size of a title        → edit the style in [AppTextStyles].
+///  Reem Kufi  → display, headlines, wordmark
+///  Readex Pro → titles, body, labels (UI)
+///  Amiri      → sacred text (Quran, hadith, athkar, stories)
 ///
-///  These styles have NO color: the widget gives the color
-///  (default color = textPrimary, set in app_theme.dart).
-///  Example:
-///    Text('…', style: AppTextStyles.caption.copyWith(color: c.textSecondary))
+///  Styles have NO color: the theme / widget gives it.
+///  Fonts are bundled in assets/fonts (the app works offline).
 /// ===================================================================
-
-/// Font families (loaded with Google Fonts).
 abstract final class AppFonts {
-  /// Main UI font.
   static const ui = 'Readex Pro';
-
-  /// Font for Quran verses, athkar and hadith.
+  static const kufi = 'Reem Kufi';
   static const sacred = 'Amiri';
-
-  /// Font for the app name (logo).
-  static const brand = 'Reem Kufi';
 }
 
-/// Same text styles as Figma (Display / Heading / Body / …).
 abstract final class AppTextStyles {
-  /// Builds a TextStyle from font, size and line-height (in px, like Figma).
-  static TextStyle _style(
-    String family, {
-    required double size,
-    required double lineHeight,
+  static const _tabular = [FontFeature.tabularFigures()];
+
+  static TextStyle _s(
+    String family,
+    double size,
+    double height, [
     FontWeight weight = FontWeight.w400,
-    double letterSpacing = 0,
-  }) {
-    return GoogleFonts.getFont(
-      family,
-      fontSize: size,
-      height: lineHeight / size, // Flutter wants a ratio, not px
-      fontWeight: weight,
-      letterSpacing: letterSpacing,
-    );
-  }
-
-  // ---- Display ----
-  /// Big countdown (00:33:52) and big numbers.
-  static final countdown = _style(
-    AppFonts.ui,
-    size: 40,
-    lineHeight: 48,
-    weight: FontWeight.w600,
-    letterSpacing: -0.4,
+  ]) => TextStyle(
+    fontFamily: family,
+    fontSize: size,
+    height: height,
+    fontWeight: weight,
   );
 
-  // ---- Headings ----
-  static final h1 = _style(
-    AppFonts.ui,
-    size: 24,
-    lineHeight: 32,
-    weight: FontWeight.w600,
-  );
-  static final h2 = _style(
-    AppFonts.ui,
-    size: 18,
-    lineHeight: 26,
-    weight: FontWeight.w500,
-  );
+  // ---- Kufi ----
+  /// Countdown (00:33:52).
+  static final display = _s(
+    AppFonts.kufi,
+    68,
+    1.05,
+    FontWeight.w500,
+  ).copyWith(fontFeatures: _tabular);
 
-  // ---- Body ----
-  static final body = _style(AppFonts.ui, size: 15, lineHeight: 24);
-  static final bodyStrong = _style(
-    AppFonts.ui,
-    size: 15,
-    lineHeight: 24,
-    weight: FontWeight.w500,
-  );
+  /// Qibla degree, counter number.
+  static final displaySmall = _s(
+    AppFonts.kufi,
+    56,
+    1.1,
+    FontWeight.w500,
+  ).copyWith(fontFeatures: _tabular);
 
-  // ---- Labels ----
-  static final label = _style(
-    AppFonts.ui,
-    size: 13,
-    lineHeight: 18,
-    weight: FontWeight.w500,
-  );
-  static final labelSmall = _style(
-    AppFonts.ui,
-    size: 11,
-    lineHeight: 14,
-    weight: FontWeight.w500,
-  );
+  /// Prayer name (home), chapter title.
+  static final headlineLarge = _s(AppFonts.kufi, 30, 1.2, FontWeight.w500);
 
-  // ---- Caption ----
-  static final caption = _style(AppFonts.ui, size: 12, lineHeight: 18);
+  /// Screen titles (app bar).
+  static final headline = _s(AppFonts.kufi, 24, 1.2, FontWeight.w500);
 
-  // ---- Sacred (verses, athkar, hadith) ----
-  static final sacredLarge = _style(AppFonts.sacred, size: 26, lineHeight: 48);
-  static final sacredBody = _style(AppFonts.sacred, size: 20, lineHeight: 36);
+  /// Times in the timetable, stat values.
+  static final time = _s(
+    AppFonts.kufi,
+    24,
+    1.2,
+    FontWeight.w500,
+  ).copyWith(fontFeatures: _tabular);
 
-  // ---- Brand ----
-  static final wordmark = _style(
-    AppFonts.brand,
-    size: 30,
-    lineHeight: 36,
-    weight: FontWeight.w700,
-  );
+  /// « سكينة » in the app bar (login uses [wordmarkLarge]).
+  static final wordmark = _s(AppFonts.kufi, 28, 1.1, FontWeight.w600);
+  static final wordmarkLarge = _s(AppFonts.kufi, 64, 1.1, FontWeight.w600);
+
+  // ---- Readex Pro ----
+  static final titleLarge = _s(AppFonts.ui, 22, 1.3, FontWeight.w500);
+  static final title = _s(AppFonts.ui, 16, 1.35, FontWeight.w500);
+  static final body = _s(AppFonts.ui, 15, 1.5);
+  static final bodySmall = _s(AppFonts.ui, 13, 1.4);
+  static final label = _s(AppFonts.ui, 14, 1.3, FontWeight.w500);
+  static final labelSmall = _s(AppFonts.ui, 12, 1.3, FontWeight.w500);
+  static final caption = _s(AppFonts.ui, 12, 1.4);
+
+  /// Western digits, tabular (times, counts).
+  static TextStyle tabular(TextStyle s) => s.copyWith(fontFeatures: _tabular);
+
+  // ---- Amiri (sacred) ----
+  /// Dhikr in progress.
+  static final sacredLarge = _s(AppFonts.sacred, 46, 1.6);
+
+  /// Quran verse (gold).
+  static final verse = _s(AppFonts.sacred, 26, 1.85);
+
+  /// Hadith, stories, athkar text.
+  static final sacred = _s(AppFonts.sacred, 21, 1.8);
 }

@@ -7,13 +7,12 @@ import '../../core/constants/app_config.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_sizes.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/utils/messages.dart';
 import '../../core/widgets/app_page.dart';
-import '../../core/widgets/stat_tile.dart';
-import '../../core/widgets/top_bars.dart';
-import 'widgets/app_toggle.dart';
+import '../../core/widgets/list_group.dart';
+import '../../core/widgets/stat_panel.dart';
 import 'widgets/profile_card.dart';
-import 'widgets/settings_group.dart';
 
 /// 09 · حسابي
 class ProfileScreen extends StatefulWidget {
@@ -46,89 +45,100 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final user = authRepository.currentUser;
-
     return ValueListenableBuilder(
       valueListenable: progressRepository.progress,
       builder: (context, progress, _) {
         final today = DateTime.now();
         return AppPage(
-          spacing: AppSpace.lg,
-          header: const LargeTopBar(
-            title: ProfileStrings.title,
-            subtitle: ProfileStrings.subtitle,
-          ),
+          title: ProfileStrings.title,
+          subtitle: ProfileStrings.subtitle,
           children: [
             ProfileCard(user: user, lastSync: progress.lastSync),
-            StatRow(
-              spacing: AppSpace.sm,
-              tiles: [
-                StatTile(
+            const SizedBox(height: AppSpace.lg),
+            StatPanel(
+              items: [
+                (
                   value: '${progress.finishedStories.length}',
                   label: ProfileStrings.storiesDone,
-                  big: true,
                 ),
-                StatTile(
+                (
                   value: '${progress.athkarThisWeek(today)}',
                   label: ProfileStrings.athkarThisWeek,
-                  big: true,
                 ),
-                StatTile(
+                (
                   value: '${progress.streakDays(today)}',
                   label: ProfileStrings.streakDays,
-                  big: true,
                 ),
               ],
             ),
-            SettingsGroup(
-              rows: [
-                SettingsRow(
-                  icon: AppIcons.moon,
-                  label: ProfileStrings.darkMode,
-                  trailing: AppToggle(
-                    value: themeController.isDark,
-                    onChanged: (dark) {
-                      themeController.toggleDark(dark); // also saves it
-                      setState(() {});
-                    },
+            const SizedBox(height: AppSpace.lg),
+            ListGroup(
+              children: [
+                // System / light / dark, saved on the phone.
+                ValueListenableBuilder(
+                  valueListenable: themeController,
+                  builder: (context, mode, _) => ListTile(
+                    leading: const ListLead(icon: Icon(AppIcons.palette)),
+                    title: const Text(ProfileStrings.appearance),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.sm),
+                      child: SegmentedButton<ThemeMode>(
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment(
+                            value: ThemeMode.system,
+                            label: Text(ProfileStrings.themeSystem),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.light,
+                            label: Text(ProfileStrings.themeLight),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.dark,
+                            label: Text(ProfileStrings.themeDark),
+                          ),
+                        ],
+                        selected: {mode},
+                        onSelectionChanged: (s) =>
+                            themeController.setMode(s.first),
+                      ),
+                    ),
                   ),
                 ),
-                SettingsRow(
-                  icon: AppIcons.bell,
-                  label: ProfileStrings.adhanAlerts,
-                  trailing: AppToggle(
-                    value: adhanNotifications.settings.value.enabled,
-                    onChanged: (on) async {
-                      final done = adhanNotifications.setEnabled(on);
-                      setState(() {}); // the switch moves at once
-                      await done;
-                    },
+                ValueListenableBuilder(
+                  valueListenable: adhanNotifications.settings,
+                  builder: (context, alerts, _) => SwitchListTile(
+                    secondary: const ListLead(icon: Icon(AppIcons.bell)),
+                    title: const Text(ProfileStrings.adhanAlerts),
+                    value: alerts.enabled,
+                    onChanged: adhanNotifications.setEnabled,
                   ),
                 ),
-                const SettingsRow(
-                  icon: AppIcons.textSize,
-                  label: ProfileStrings.fontSize,
-                  value: 'متوسط',
+                const ListTile(
+                  leading: ListLead(icon: Icon(AppIcons.tune)),
+                  title: Text(ProfileStrings.calcMethod),
+                  subtitle: Text(AppConfig.prayerMethodName),
                 ),
-                const SettingsRow(
-                  icon: AppIcons.sliders,
-                  label: ProfileStrings.calcMethod,
-                  value: AppConfig.prayerMethodName,
-                ),
-                SettingsRow(
-                  icon: AppIcons.pin,
-                  label: ProfileStrings.city,
-                  value: locationRepository.current.value.city,
+                ListTile(
+                  leading: const ListLead(icon: Icon(AppIcons.pin)),
+                  title: const Text(ProfileStrings.city),
+                  subtitle: Text(locationRepository.current.value.city),
+                  trailing: const Icon(AppIcons.myLocation),
                   onTap: _updateLocation,
                 ),
               ],
             ),
-            SettingsGroup(
-              rows: [
-                SettingsRow(
-                  icon: AppIcons.logout,
-                  label: ProfileStrings.logout,
-                  danger: true,
+            const SizedBox(height: AppSpace.lg),
+            ListGroup(
+              children: [
+                ListTile(
+                  leading: Icon(AppIcons.logout, color: c.alert),
+                  title: Text(
+                    ProfileStrings.logout,
+                    style: TextStyle(color: c.alert),
+                  ),
                   onTap: _logout,
                 ),
               ],

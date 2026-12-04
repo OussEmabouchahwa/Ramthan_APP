@@ -5,73 +5,130 @@ import '../../app/services.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_sizes.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme_context.dart';
+import '../../core/utils/formatters.dart';
+import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/app_page.dart';
 import '../../core/widgets/async_view.dart';
-import '../../core/widgets/icon_box.dart';
 import '../hadith/data/hadith_models.dart';
+import '../prayer/data/prayer.dart';
 import '../shell/main_shell.dart';
 import '../stories/widgets/story_continue_card.dart';
 import 'widgets/hadith_card.dart';
-import 'widgets/home_header.dart';
 import 'widgets/next_prayer_card.dart';
-import 'widgets/shortcuts_row.dart';
 
 /// 02 · الرئيسية
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onOpenTab});
 
-  /// Lets the home page switch to another tab (e.g. stories).
   final ValueChanged<int> onOpenTab;
 
   @override
   Widget build(BuildContext context) {
     void open(String route) => Navigator.of(context).pushNamed(route);
 
-    final shortcuts = [
-      Shortcut(
-        icon: AppIcons.hadith,
-        label: HomeStrings.shortcutHadith,
-        tone: IconBoxTone.accent,
-        onTap: () => open(AppRoutes.hadithBooks),
-      ),
-      Shortcut(
-        icon: AppIcons.book,
-        label: HomeStrings.shortcutQuran,
-        tone: IconBoxTone.accent,
-        onTap: () => open(AppRoutes.quran),
-      ),
-      Shortcut(
-        icon: AppIcons.compass,
-        label: HomeStrings.shortcutQibla,
-        tone: IconBoxTone.brand,
-        onTap: () => open(AppRoutes.qibla),
-      ),
-      Shortcut(
-        icon: AppIcons.tasbih,
-        label: HomeStrings.shortcutAthkar,
-        tone: IconBoxTone.brand,
-        onTap: () => onOpenTab(MainTab.athkar),
-      ),
-    ];
-
     return AppPage(
-      spacing: AppSpace.lg,
-      header: HomeHeader(
-        userName: authRepository.currentUser.firstName,
-        today: DateTime.now(),
-      ),
+      titleWidget: const _Wordmark(),
+      actions: [
+        IconButton(
+          icon: const Icon(AppIcons.bell),
+          tooltip: AppStrings.tabPrayer,
+          onPressed: () => onOpenTab(MainTab.prayer),
+        ),
+      ],
       children: [
-        NextPrayerCard(onTap: () => onOpenTab(MainTab.prayer)),
+        NextPrayerSection(onTap: () => onOpenTab(MainTab.prayer)),
+        const SizedBox(height: 22),
         const StoryContinueCard(),
-        ShortcutsRow(shortcuts: shortcuts),
+        const SizedBox(height: 18),
+        Inset(
+          child: Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: [
+              _Shortcut(
+                icon: const SvgIcon(AppIcons.tasbih),
+                label: HomeStrings.shortcutAthkar,
+                onTap: () => onOpenTab(MainTab.athkar),
+              ),
+              _Shortcut(
+                icon: const Icon(AppIcons.compass),
+                label: HomeStrings.shortcutQibla,
+                onTap: () => open(AppRoutes.qibla),
+              ),
+              _Shortcut(
+                icon: const Icon(AppIcons.quran),
+                label: HomeStrings.shortcutQuran,
+                onTap: () => open(AppRoutes.quran),
+              ),
+              _Shortcut(
+                icon: const Icon(AppIcons.hadith),
+                label: HomeStrings.shortcutHadith,
+                onTap: () => open(AppRoutes.hadithBooks),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.xs),
         AsyncView<Hadith>(
           load: () => hadithRepository.fetchHadithOfTheDay(DateTime.now()),
-          builder: (context, hadith) => HadithCard(
+          builder: (context, hadith) => HadithOfTheDay(
             hadith: hadith,
-            onTap: () => open(AppRoutes.hadithBooks),
+            onMore: () => open(AppRoutes.hadithBooks),
           ),
         ),
       ],
     );
+  }
+}
+
+/// « سكينة » in gold kufi + today's date (Gregorian · Hijri).
+class _Wordmark extends StatelessWidget {
+  const _Wordmark();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final today = DateTime.now();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          AppStrings.appName,
+          style: AppTextStyles.wordmark.copyWith(color: c.goldText),
+        ),
+        FutureBuilder<PrayerDay>(
+          future: prayerRepository.fetchDay(today),
+          builder: (context, snapshot) {
+            final hijri = snapshot.data?.hijriDate;
+            return Text(
+              hijri == null
+                  ? formatDayMonth(today)
+                  : '${formatDayMonth(today)} · $hijri',
+              style: AppTextStyles.bodySmall.copyWith(color: c.ink2),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// One of the 4 shortcuts: an M3 action chip.
+class _Shortcut extends StatelessWidget {
+  const _Shortcut({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final Widget icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ActionChip(avatar: icon, label: Text(label), onPressed: onTap);
   }
 }

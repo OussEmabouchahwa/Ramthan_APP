@@ -4,12 +4,11 @@ import '../../app/services.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_sizes.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/utils/text_scale.dart';
 import '../../core/widgets/app_page.dart';
 import '../../core/widgets/async_view.dart';
-import '../../core/widgets/circle_icon_button.dart';
-import '../../core/widgets/switcher_card.dart';
-import '../../core/widgets/top_bars.dart';
 import 'data/hadith_models.dart';
 import 'widgets/hadith_text_card.dart';
 
@@ -31,45 +30,68 @@ class _HadithBookScreenState extends State<HadithBookScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final book = widget.book;
-
-    return Scaffold(
-      body: AppPage(
-        spacing: AppSpace.md,
-        header: CompactTopBar(
-          title: book.name,
-          action: CircleIconButton(
-            icon: AppIcons.textSize,
-            style: CircleIconButtonStyle.ghost,
-            onPressed: () =>
-                setState(() => _textScale = nextTextScale(_textScale)),
-          ),
+    return AppPage(
+      title: book.name,
+      actions: [
+        IconButton(
+          icon: const Icon(AppIcons.textSize),
+          tooltip: AppStrings.textSize,
+          onPressed: () =>
+              setState(() => _textScale = nextTextScale(_textScale)),
         ),
-        children: [
-          if (book.chapters > 1)
-            SwitcherCard(
-              title: HadithStrings.chapter(_chapter),
-              subtitle: HadithStrings.ofChapters(book.chapters),
-              onPrevious: _chapter > 1 ? () => _goTo(_chapter - 1) : null,
-              onNext: _chapter < book.chapters
-                  ? () => _goTo(_chapter + 1)
-                  : null,
-            ),
-          AsyncView<List<Hadith>>(
-            // New key = new chapter → AsyncView loads again.
-            key: ValueKey(_chapter),
-            load: () => hadithRepository.fetchChapter(book, _chapter),
-            builder: (context, hadiths) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpace.md,
+      ],
+      children: [
+        // Chapter switcher.
+        if (book.chapters > 1)
+          SizedBox(
+            height: 56,
+            child: Row(
               children: [
-                for (final hadith in hadiths)
-                  HadithTextCard(hadith: hadith, textScale: _textScale),
+                IconButton(
+                  icon: const Icon(AppIcons.previous),
+                  onPressed: _chapter > 1 ? () => _goTo(_chapter - 1) : null,
+                ),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        HadithStrings.chapter(_chapter),
+                        style: AppTextStyles.title.copyWith(color: c.ink),
+                      ),
+                      Text(
+                        HadithStrings.ofChapters(book.chapters),
+                        style: AppTextStyles.bodySmall.copyWith(color: c.ink2),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(AppIcons.next),
+                  onPressed: _chapter < book.chapters
+                      ? () => _goTo(_chapter + 1)
+                      : null,
+                ),
               ],
             ),
           ),
-        ],
-      ),
+        const SizedBox(height: AppSpace.md),
+        AsyncView<List<Hadith>>(
+          // New key = new chapter → AsyncView loads again.
+          key: ValueKey(_chapter),
+          load: () => hadithRepository.fetchChapter(book, _chapter),
+          builder: (context, hadiths) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpace.md,
+            children: [
+              for (final hadith in hadiths)
+                HadithTextCard(hadith: hadith, textScale: _textScale),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

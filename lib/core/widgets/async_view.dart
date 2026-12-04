@@ -4,7 +4,6 @@ import '../network/api_client.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/theme_context.dart';
-import 'app_button.dart';
 
 /// Shows a loading spinner, then the data, or an error with a retry button.
 /// Used by every page that loads something from the internet.
@@ -64,7 +63,7 @@ class LoadingIndicator extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(AppSpace.huge),
       child: Center(
-        child: CircularProgressIndicator(color: context.colors.brand),
+        child: CircularProgressIndicator(color: context.colors.gold),
       ),
     );
   }
@@ -89,15 +88,12 @@ class ErrorMessage extends StatelessWidget {
             message,
             textAlign: TextAlign.center,
             style: AppTextStyles.body.copyWith(
-              color: context.colors.textSecondary,
+              color: context.colors.ink2,
             ),
           ),
-          AppButton(
-            label: 'إعادة المحاولة',
-            variant: AppButtonVariant.secondary,
-            size: AppButtonSize.medium,
-            expand: false,
+          OutlinedButton(
             onPressed: onRetry,
+            child: const Text('إعادة المحاولة'),
           ),
         ],
       ),

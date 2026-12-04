@@ -5,12 +5,10 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/theme_context.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_text_field.dart';
 
 /// Email + password + the three buttons.
 /// The page decides what each button does (callbacks).
-class LoginForm extends StatelessWidget {
+class LoginForm extends StatefulWidget {
   const LoginForm({
     super.key,
     required this.emailController,
@@ -29,72 +27,77 @@ class LoginForm extends StatelessWidget {
   final VoidCallback onForgotPassword;
 
   @override
+  State<LoginForm> createState() => _LoginFormState();
+}
+
+class _LoginFormState extends State<LoginForm> {
+  bool _hidePassword = true;
+
+  @override
   Widget build(BuildContext context) {
     final c = context.colors;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpace.lg,
       children: [
-        // Title
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSpace.xs,
-          children: [
-            Text(LoginStrings.title, style: AppTextStyles.h1),
-            Text(
-              LoginStrings.subtitle,
-              style: AppTextStyles.body.copyWith(color: c.textSecondary),
-            ),
-          ],
+        Text(
+          LoginStrings.title,
+          style: AppTextStyles.titleLarge.copyWith(fontSize: 26, color: c.ink),
         ),
-
-        // Fields
-        AppTextField(
-          label: LoginStrings.emailLabel,
-          icon: AppIcons.mail,
-          hint: LoginStrings.emailHint,
-          controller: emailController,
+        const SizedBox(height: AppSpace.xs),
+        Text(
+          LoginStrings.subtitle,
+          style: AppTextStyles.body.copyWith(color: c.ink2),
+        ),
+        const SizedBox(height: AppSpace.xl),
+        TextField(
+          controller: widget.emailController,
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.email],
+          decoration: const InputDecoration(
+            labelText: LoginStrings.emailLabel,
+            hintText: LoginStrings.emailHint,
+            suffixIcon: Icon(AppIcons.mail),
+          ),
         ),
-        AppTextField(
-          label: LoginStrings.passwordLabel,
-          icon: AppIcons.lock,
-          hint: '••••••••',
-          controller: passwordController,
-          obscureText: true,
+        const SizedBox(height: AppSpace.xl),
+        TextField(
+          controller: widget.passwordController,
+          obscureText: _hidePassword,
           textInputAction: TextInputAction.done,
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: GestureDetector(
-            onTap: onForgotPassword,
-            child: Text(
-              LoginStrings.forgotPassword,
-              style: AppTextStyles.label.copyWith(color: c.textBrand),
+          autofillHints: const [AutofillHints.password],
+          onSubmitted: (_) => widget.onLogin(),
+          decoration: InputDecoration(
+            labelText: LoginStrings.passwordLabel,
+            suffixIcon: IconButton(
+              tooltip: LoginStrings.showPassword,
+              icon: Icon(_hidePassword ? AppIcons.eye : AppIcons.eyeOff),
+              onPressed: () => setState(() => _hidePassword = !_hidePassword),
             ),
           ),
         ),
-
-        // Buttons
-        Column(
-          spacing: AppSpace.md,
-          children: [
-            AppButton(label: LoginStrings.login, onPressed: onLogin),
-            AppButton(
-              label: LoginStrings.createAccount,
-              variant: AppButtonVariant.secondary,
-              onPressed: onCreateAccount,
-            ),
-            AppButton(
-              label: LoginStrings.continueAsGuest,
-              variant: AppButtonVariant.ghost,
-              size: AppButtonSize.medium,
-              expand: false,
-              onPressed: onGuest,
-            ),
-          ],
+        const SizedBox(height: AppSpace.sm),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            onPressed: widget.onForgotPassword,
+            child: const Text(LoginStrings.forgotPassword),
+          ),
+        ),
+        const SizedBox(height: AppSpace.lg),
+        FilledButton(
+          onPressed: widget.onLogin,
+          child: const Text(LoginStrings.login),
+        ),
+        const SizedBox(height: AppSpace.md),
+        OutlinedButton(
+          onPressed: widget.onCreateAccount,
+          child: const Text(LoginStrings.createAccount),
+        ),
+        const SizedBox(height: AppSpace.sm),
+        TextButton(
+          onPressed: widget.onGuest,
+          child: const Text(LoginStrings.continueAsGuest),
         ),
       ],
     );

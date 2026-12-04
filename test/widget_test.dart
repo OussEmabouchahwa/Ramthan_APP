@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sakina/core/theme/app_icons.dart';
 import 'package:sakina/core/utils/formatters.dart';
 import 'package:sakina/features/prayer/data/adhan_notifications.dart';
 import 'package:sakina/features/prayer/data/prayer.dart';
@@ -41,7 +40,6 @@ void main() {
     Prayer at(String name, int h, int m, {bool isPrayer = true}) => Prayer(
       name: name,
       time: DateTime(2026, 12, 1, h, m),
-      icon: AppIcons.sun,
       isPrayer: isPrayer,
     );
     final day = [
@@ -104,7 +102,6 @@ void main() {
     Prayer p(String name, {bool isPrayer = true}) => Prayer(
       name: name,
       time: DateTime(2026),
-      icon: AppIcons.sun,
       isPrayer: isPrayer,
     );
     const settings = AdhanSettings(mutedPrayers: {'العصر'});

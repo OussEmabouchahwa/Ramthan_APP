@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:sakina/app/services.dart';
 import 'package:sakina/core/constants/app_strings.dart';
 import 'package:sakina/core/theme/app_theme.dart';
@@ -15,7 +14,6 @@ void main() {
   testWidgets('reader goes chapter by chapter and saves the progress', (
     tester,
   ) async {
-    GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

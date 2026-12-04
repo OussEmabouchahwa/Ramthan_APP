@@ -23,12 +23,14 @@ abstract final class AppStrings {
   static const next = 'التالي';
   static const reset = 'إعادة';
   static const done = 'تمّ';
+  static const textSize = 'حجم الخط';
 }
 
 abstract final class LoginStrings {
-  static const title = 'مرحبًا بك';
-  static const subtitle =
-      'سجّل دخولك لتحفظ تقدّمك وتكمل من حيث توقفت على أي جهاز.';
+  static const title = 'تسجيل الدخول';
+  static const subtitle = 'احفظ تقدّمك وأكمل من حيث توقفت، على أي هاتف.';
+  static const guestNote = 'بدون حساب، يبقى تقدّمك محفوظًا على هذا الهاتف فقط.';
+  static const showPassword = 'إظهار كلمة المرور';
   static const emailLabel = 'البريد الإلكتروني';
   static const emailHint = 'name@email.com';
   static const passwordLabel = 'كلمة المرور';
@@ -47,27 +49,28 @@ abstract final class HomeStrings {
   static const shortcutQuran = 'القرآن';
   static const shortcutQibla = 'القبلة';
   static const shortcutAthkar = 'الأذكار';
+  static const more = 'المزيد';
 }
 
 abstract final class PrayerStrings {
   static const title = 'مواقيت الصلاة';
   static const nextBadge = 'القادمة';
   static const method = 'طريقة الحساب';
+  static String inMinutes(int m) => m < 60 ? 'بعد $m د' : 'بعد ${m ~/ 60} س';
 }
 
 abstract final class QiblaStrings {
   static const title = 'اتجاه القبلة';
-  static const instruction = 'وجّه أعلى الهاتف نحو العلامة';
   static const facingQibla = 'أنت الآن باتجاه القبلة';
   static const noCompass =
       'لا توجد بوصلة في هذا الجهاز: استعمل الزاوية من الشمال.';
   static const useMyLocation = 'استعمل موقعي';
-  static const fromNorth = 'من الشمال باتجاه الشرق';
+  static const fromNorth = 'اتجاه القبلة من الشمال';
+  static const turnRight = 'أدِر الهاتف قليلًا نحو اليمين';
+  static const turnLeft = 'أدِر الهاتف قليلًا نحو اليسار';
   static const city = 'المدينة';
   static const distance = 'المسافة إلى مكة';
   static const km = 'كم';
-  static const tip =
-      'ضع الهاتف بشكل مستوٍ وأبعده عن المعادن. إذا كانت الدقة ضعيفة، حرّكه على شكل ∞.';
 
   // Compass letters: north, east, south, west.
   static const north = 'ش';
@@ -80,12 +83,14 @@ abstract final class AthkarStrings {
   static const title = 'الأذكار';
   static const subtitle = 'من كتاب حصن المسلم';
   static const finished = 'أتممت الأذكار، تقبّل الله منك';
-  static const tapToCount = 'اضغط للعدّ';
+  static const tapToCount = 'اضغط على الدائرة للعدّ · يهتزّ الهاتف عند الإكمال';
+  static String ofCount(int total) => 'من $total';
   static String progress(int current, int total) => 'الذكر $current من $total';
-  static String repeat(int times) => switch (times) {
-    1 => 'التكرار: مرة واحدة',
-    2 => 'التكرار: مرتان',
-    _ => 'التكرار: $times مرات',
+  static String times(int n) => switch (n) {
+    1 => 'مرة واحدة',
+    2 => 'مرتان',
+    <= 10 => '$n مرات',
+    _ => '$n مرة',
   };
 }
 
@@ -95,9 +100,7 @@ abstract final class StoriesStrings {
   static const nextChapter = 'الفصل التالي';
   static const finishStory = 'أنهيت القصة';
   static String chapterOf(int n, int total) => 'الفصل $n من $total';
-  static const progressSaved = 'تم حفظ تقدّمك على حسابك';
-  static const fontSizeLetter = 'أ';
-  static String percentOfStory(int percent) => '$percent% من القصة';
+  static const progressSaved = 'موضعك محفوظ على حسابك';
 }
 
 abstract final class ProfileStrings {
@@ -106,9 +109,11 @@ abstract final class ProfileStrings {
   static const storiesDone = 'قصص مكتملة';
   static const athkarThisWeek = 'ذكرًا هذا الأسبوع';
   static const streakDays = 'يومًا متتاليًا';
-  static const darkMode = 'الوضع الليلي';
+  static const appearance = 'المظهر';
+  static const themeSystem = 'النظام';
+  static const themeLight = 'فاتح';
+  static const themeDark = 'داكن';
   static const adhanAlerts = 'تنبيهات الأذان';
-  static const fontSize = 'حجم الخط';
   static const calcMethod = 'طريقة الحساب';
   static const city = 'المدينة';
   static const logout = 'تسجيل الخروج';

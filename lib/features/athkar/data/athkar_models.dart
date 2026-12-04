@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 /// Filters at the top of the athkar page.
 enum AthkarFilter {
   all('الكل'),
@@ -24,7 +26,7 @@ class AthkarCategory {
   final String id;
   final String title;
   final String subtitle;
-  final String icon;
+  final Widget icon;
   final AthkarFilter filter;
   final List<Dhikr> athkar;
 }

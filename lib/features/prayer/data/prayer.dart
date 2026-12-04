@@ -3,14 +3,12 @@ class Prayer {
   const Prayer({
     required this.name,
     required this.time,
-    required this.icon,
     this.isPrayer = true,
     this.alertOn = true,
   });
 
   final String name;
   final DateTime time;
-  final String icon;
 
   /// false for الشروق (sunrise is shown but it is not a prayer).
   final bool isPrayer;
@@ -21,7 +19,6 @@ class Prayer {
   Prayer copyWith({bool? alertOn}) => Prayer(
     name: name,
     time: time,
-    icon: icon,
     isPrayer: isPrayer,
     alertOn: alertOn ?? this.alertOn,
   );

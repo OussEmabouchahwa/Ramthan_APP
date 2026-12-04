@@ -1,64 +1,52 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_strings.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/theme_context.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/app_page.dart';
 import '../../hadith/data/hadith_models.dart';
 
-/// "حديث اليوم" card. Tap → open the hadith books.
-class HadithCard extends StatelessWidget {
-  const HadithCard({super.key, required this.hadith, this.onTap});
+/// "حديث اليوم": section title with "المزيد", the hadith in Amiri and
+/// its source in gold. No card: the text sits on the page.
+class HadithOfTheDay extends StatelessWidget {
+  const HadithOfTheDay({super.key, required this.hadith, this.onMore});
 
   final Hadith hadith;
-  final VoidCallback? onTap;
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-
-    return AppCard(
-      onTap: onTap,
-      color: c.accentSubtle,
-      borderColor: Colors.transparent,
-      radius: AppRadius.xl,
-      padding: const EdgeInsets.all(AppSpace.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpace.md,
-        children: [
-          Row(
-            spacing: AppSpace.xs,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(
+          HomeStrings.hadithOfTheDay,
+          action: HomeStrings.more,
+          onAction: onMore,
+        ),
+        Inset(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
             children: [
-              AppIcon(
-                AppIcons.hadith,
-                size: AppIconSize.sm,
-                color: c.textAccent,
-              ),
-              Expanded(
-                child: Text(
-                  HomeStrings.hadithOfTheDay,
-                  style: AppTextStyles.label.copyWith(color: c.textAccent),
+              Text(
+                '«${hadith.text}»',
+                maxLines: 8,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.sacred.copyWith(
+                  height: 1.75,
+                  color: c.ink,
                 ),
               ),
-              AppIcon(AppIcons.chevronLeft, color: c.textAccent),
+              Text(
+                hadith.source,
+                style: AppTextStyles.bodySmall.copyWith(color: c.goldText),
+              ),
             ],
           ),
-          Text(
-            '«${hadith.text}»',
-            style: AppTextStyles.sacredBody,
-            maxLines: 8,
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            hadith.source,
-            style: AppTextStyles.caption.copyWith(color: c.textSecondary),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
