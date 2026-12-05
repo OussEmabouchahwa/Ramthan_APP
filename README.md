@@ -10,8 +10,8 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?logo=dart&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore-FFCA28?logo=firebase&logoColor=black)
-![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Web-0E3B33)
-![RTL](https://img.shields.io/badge/UI-Arabic%20RTL-B8893B)
+![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Web-10163F)
+![RTL](https://img.shields.io/badge/UI-Arabic%20RTL-D6AE55)
 ![Tests](https://img.shields.io/badge/tests-15%20passing-2E7D32)
 
 </div>
@@ -40,8 +40,9 @@
 
 ## Overview
 
-**Sakina (سكينة)** is a Muslim daily companion app built with **Flutter**, designed in Figma and
-implemented pixel-close, fully **right-to-left** with Arabic typography.
+**Sakina (سكينة)** is a Muslim daily companion app built with **Flutter**, fully **right-to-left**
+with Arabic typography. Its look, called **“Kairouan”**, is night indigo with gold as the only
+accent, Material 3 components and **liquid-glass** cards floating over a soft moon and mosque.
 
 It gathers what a Muslim needs every day:
 
@@ -67,7 +68,7 @@ Everything loaded from the internet is cached on the device, so the app keeps wo
 | 📿 | **Athkar** | 8 categories (morning, evening, after prayer…), filters, tasbih counter, ✓ when done today |
 | 🌙 | **Prophets stories** | Chapters with Quran verses, progress saved, stored in Firestore with an offline copy |
 | 👤 | **Account** | Email/password, password reset, guest mode, progress sync (streak, weekly athkar, last surah…) |
-| 🎨 | **Theme** | Light & dark mode (remembered), one design system file for colors, fonts and sizes |
+| 🎨 | **Design** | “Kairouan” indigo & gold, liquid-glass cards and tab bar, System / Light / Dark choice in the profile, one design system for colors, fonts and sizes |
 | 📶 | **Offline** | Every API answer cached on the device; static content (Quran, hadith, athkar) never re-downloaded |
 
 ## Screenshots
@@ -84,12 +85,11 @@ Everything loaded from the internet is cached on the device, so the app keeps wo
 |:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/10_quran.png" width="200"/> | <img src="docs/screenshots/11_surah.png" width="200"/> | <img src="docs/screenshots/12_hadith_books.png" width="200"/> | <img src="docs/screenshots/13_hadith_chapter.png" width="200"/> |
 
-| Profile | Dark mode |
+| Profile | Light mode |
 |:---:|:---:|
-| <img src="docs/screenshots/09_profile.png" width="200"/> | <img src="docs/screenshots/14_home_dark.png" width="200"/> |
+| <img src="docs/screenshots/09_profile.png" width="200"/> | <img src="docs/screenshots/14_home_light.png" width="200"/> |
 
-> Screenshots taken from the web build at 390×844. On the web there is no compass sensor, so the
-> qibla dial stays still and shows a note.
+> Screenshots taken on an Android emulator (720×1280) in the dark theme, except the last one.
 
 ## Architecture
 
@@ -181,7 +181,7 @@ lib/
 │  ├─ app.dart                  → MaterialApp, themes, RTL
 │  ├─ routes.dart               → every route name + arguments
 │  ├─ services.dart             → ★ every repository created once
-│  └─ theme_controller.dart     → light / dark (saved)
+│  └─ theme_controller.dart     → system / light / dark (saved)
 ├─ core/                        → shared by many features
 │  ├─ constants/                → app_strings.dart (all UI text), app_config.dart (API urls, method)
 │  ├─ firebase/                 → firebase_setup.dart
@@ -189,7 +189,7 @@ lib/
 │  ├─ network/                  → ApiClient (+ offline cache)
 │  ├─ theme/                    → ★ design system: colors, text styles, sizes, icons, ThemeData
 │  ├─ utils/                    → screen_size.dart, formatters, messages, text_scale
-│  └─ widgets/                  → AppButton, AppCard, AppPage, AsyncView, SwitcherCard, …
+│  └─ widgets/                  → AppPage, GlassPanel, ListGroup, PrayerTimetable, DhikrCounter, QiblaDial, StatPanel, AsyncView, …
 └─ features/                    → one folder per part of the app
    ├─ auth/      login, sign up, guest
    ├─ home/      next prayer, shortcuts, hadith of the day
@@ -207,9 +207,9 @@ lib/
          data/             → models + xxx_repository.dart
 
 assets/
-├─ icons/        29 SVG icons exported from Figma
-├─ ornaments/    8-point star ornament
-├─ logo/         app icon + logo mark
+├─ icons/        SVGs drawn for Sakina (tasbih, prayer, mosque art); other icons are Material
+├─ fonts/        Readex Pro, Amiri, Reem Kufi (bundled, work offline)
+├─ logo/         app icon (gold rosette on indigo) + logo mark
 └─ data/         stories.json (offline copy + Firestore seed)
 
 tool/
@@ -224,9 +224,10 @@ All visual decisions live in **one place**: [`lib/core/theme/`](lib/core/theme).
 
 | Token | File | Example |
 |---|---|---|
-| Colors (light + dark) | `app_colors.dart` | `context.colors.brand` → `#0E3B33`, `accent` → `#B8893B` |
+| Colors (light + dark) | `app_colors.dart` | `context.colors.ground` → `#10163F` (indigo), `gold` → `#D6AE55` |
 | Typography | `app_text_styles.dart` | Readex Pro (UI), Amiri (sacred text), Reem Kufi (brand) |
-| Spacing / radius / heights | `app_sizes.dart` | `AppSpace.lg`, `AppRadius.xl`, `AppHeights.buttonLarge` |
+| Spacing / radius / heights | `app_sizes.dart` | `AppSpace.lg`, `AppRadius.group`, `AppHeights.timetableRow` |
+| Glass surface | `widgets/glass_panel.dart` | `GlassPanel(child: …)` — blur, see-through tint, bright edge |
 | Icons | `app_icons.dart` | `AppIcons.compass` |
 | Screen size | `utils/screen_size.dart` | `context.screen.scale(300)`, `isTablet`, `pagePadding` |
 
@@ -346,7 +347,7 @@ adhan settings, stories JSON validity, and a widget test of the story reader (ch
 2. **Written once, used everywhere** — a widget or function needed by 2+ features lives in `core/`.
 3. **Short pages** — a screen only arranges widgets; each block is its own file in `widgets/`.
 4. **Data through repositories** — pages never call `http` or Firebase directly.
-5. **Responsive** — `context.screen` scales Figma sizes; content is limited to 560 px on tablets.
+5. **Responsive** — `context.screen` scales the design sizes; content is limited to 560 px on tablets.
 
 ## Roadmap
 
@@ -358,7 +359,7 @@ adhan settings, stories JSON validity, and a widget test of the story reader (ch
 
 ## Credits
 
-- Design: Figma file **سكينة** (Foundations · Components · Screens)
+- Design: **“Kairouan”** design system ([`design/DESIGN.md`](design/DESIGN.md)) with liquid-glass surfaces
 - Quran text: [alquran.cloud](https://alquran.cloud) · Hadith: [hadith-api](https://github.com/fawazahmed0/hadith-api) ·
   Athkar: [azkar-api](https://github.com/nawafalqari/azkar-api) · Prayer times & qibla: [Aladhan](https://aladhan.com)
 - Fonts: Readex Pro, Amiri, Reem Kufi (Google Fonts)
